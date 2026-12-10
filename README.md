@@ -18,8 +18,11 @@ Then open:
 .\.venv\Scripts\python.exe -m pytest tests\test_integration.py -v
 ```
 
-## Documentation
-- [Requirements Specification](docs/01_requirements.md)
-- [Architecture & Diagrams](docs/02_architecture.md)
-- [Test Cases & Results](docs/03_test_cases_and_results.md)
-- [Technical Documentation](docs/04_technical_documentation.md)
+## Project Stages & Documentation
+Browse each stage of the system directly in the repository:
+1. **Requirements:** [docs/01_requirements.md](docs/01_requirements.md)
+2. **Architecture & Diagrams:** [docs/02_architecture.md](docs/02_architecture.md)
+3. **Prototype:** [inventory_service/](inventory_service/) & [pos_service/](pos_service/)
+4. **Test Cases & Results:** [docs/03_test_cases_and_results.md](docs/03_test_cases_and_results.md) & [tests/test_integration.py](tests/test_integration.py)
+5. **Technical Documentation:** [docs/04_technical_documentation.md](docs/04_technical_documentation.md)
+6. **Presentation Slides:** [docs/05_presentation_slides.md](docs/05_presentation_slides.md)
