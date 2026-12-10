@@ -13,3 +13,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Academic report & slides (kept locally only, excluded from GitHub)
+docs/INTE301_Machine_Experiment_8_Report.md
+docs/05_presentation_slides.md

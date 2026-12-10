@@ -1,7 +1,6 @@
 # 1. Requirements Specification
 
-**Project:** Integrated Point of Sale (POS) & Inventory Management System  
-**Course:** INTE 301 – System Integration and Architecture 1  
+**System:** MetroMart Integrated Point of Sale (POS) & Inventory Management System
 
 ---
 
