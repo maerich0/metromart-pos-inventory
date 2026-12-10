@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetroMart · Point of Sale</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-text">
+        <h1>MetroMart POS</h1>
+        <span>Cashier Register &amp; Sales</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="conn-pill"><span class="dot" id="conn-dot"></span> <span id="conn-text">Connecting...</span></span>
+      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:8001" target="_blank" rel="noopener">Inventory ↗</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="register">Register</button>
+      <button class="tab-btn" data-tab="history">Transactions</button>
+    </div>
+
+    <section id="tab-register" class="pos-layout">
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="catalog-search" placeholder="Search item name or SKU..." />
+          <select id="catalog-category">
+            <option value="all">All Categories</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="sync-catalog-btn">Sync</button>
+        </div>
+        <div id="product-grid" class="product-grid"></div>
+      </div>
+
+      <div class="card cart-panel">
+        <div class="cart-header">
+          <h2>Current Order <span id="cart-count" style="color:#6b7280;font-weight:500;font-size:0.85rem;">(0 items)</span></h2>
+          <button class="btn btn-secondary btn-sm" id="clear-cart-btn">Clear</button>
+        </div>
+
+        <div id="cart-items" class="cart-items">
+          <div class="cart-empty">Select items on the left to start an order.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cashier-name">Cashier</label>
+            <input type="text" id="cashier-name" value="Cashier 1" />
+          </div>
+          <div class="form-group">
+            <label for="payment-method">Payment</label>
+            <select id="payment-method">
+              <option value="Cash">Cash</option>
+              <option value="GCash">GCash</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="discount-input">Discount (₱)</label>
+            <input type="number" id="discount-input" min="0" step="0.01" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="tendered-input">Tendered (₱)</label>
+            <input type="number" id="tendered-input" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+
+        <div class="quick-cash" id="quick-cash-row">
+          <button type="button" class="chip-btn" onclick="setQuickCash('exact')">Exact</button>
+          <button type="button" class="chip-btn" onclick="setQuickCash(100)">₱100</button>
+          <button type="button" class="chip-btn" onclick="setQuickCash(500)">₱500</button>
+          <button type="button" class="chip-btn" onclick="setQuickCash(1000)">₱1,000</button>
+        </div>
+
+        <div class="totals">
+          <div class="total-line"><span>Subtotal</span><span id="lbl-subtotal">₱0.00</span></div>
+          <div class="total-line"><span>Discount</span><span id="lbl-discount">₱0.00</span></div>
+          <div class="total-line grand"><span>Total</span><span id="lbl-total">₱0.00</span></div>
+          <div class="total-line"><span>Change</span><span id="lbl-change">₱0.00</span></div>
+        </div>
+
+        <button class="btn btn-primary btn-block num" id="checkout-btn">Charge ₱0.00</button>
+      </div>
+    </section>
+
+    <section id="tab-history" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Completed Orders</div>
+          <div class="kpi-value" id="kpi-orders">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gross Revenue</div>
+          <div class="kpi-value" id="kpi-revenue">₱0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Items Sold</div>
+          <div class="kpi-value" id="kpi-items">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Discounts Given</div>
+          <div class="kpi-value" id="kpi-discounts">₱0.00</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="toolbar" style="padding:14px 18px;margin:0;border-bottom:1px solid #e5e7eb;justify-content:space-between;align-items:center;">
+          <strong>Recent Transactions</strong>
+          <button class="btn btn-secondary btn-sm" id="refresh-sales-btn">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt No.</th>
+                <th>Timestamp (UTC)</th>
+                <th>Cashier</th>
+                <th>Method</th>
+                <th class="right">Total</th>
+                <th>Status</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 class="no-print" style="margin:0 0 12px;font-size:1rem;">Official Receipt</h2>
+      <div id="receipt-content" class="receipt-box"></div>
+      <div id="receipt-alerts"></div>
+      <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn btn-secondary" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" id="close-receipt-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
