@@ -32,19 +32,16 @@ The two systems must communicate in real time over HTTP/REST with API key authen
 
 ### II. Results and Discussion
 
-The integrated solution (**MetroMart Retail**) was implemented as two standalone Python FastAPI web applications using `lifespan` connection management, SQLite `WAL` mode persistence, a pooled `httpx.AsyncClient`, and responsive HTML/CSS/JavaScript web interfaces:
+The project was executed across the six required integration stages (**Requirements → Architecture → Prototype → Test → Document → Present**) for **MetroMart Retail**, a live two-service minimart solution.
 
-- **Minimart Master Catalog:** System A maintains 44 minimart products across 7 categories (*Beverages, Snacks & Biscuits, Instant & Pantry, Dairy & Chilled, Personal Care, Household, School & Office*) in `inventory.db`.
+#### Stage 1: Requirements
+- **User Roles:** Inventory Admin (catalog, pricing, restocking, audit log) and Cashier (checkout, discounts, payments, receipts, voiding).
+- **Core Integration Requirements:** Real-time catalog/price sync (`System A → System B`), atomic stock deduction (`System B → System A`), low-stock alert propagation (`System A → System B`), `X-API-Key` authentication, `409 Conflict` rejection on insufficient stock, `503` handling when System A is offline, and stock restoration on voided sales.
+- **Detailed Artifact:** [01_requirements.md](01_requirements.md)
 
-- **Real-Time Catalog Synchronization:** When the POS terminal loads (`GET /api/catalog`) or processes a checkout (`POST /api/sales`), it queries System A (`GET /api/products?active_only=true`) to obtain authoritative unit prices and live stock counts.
-- **Atomic Stock Deduction & Rollback:** During checkout, System B sends `POST /api/stock/deduct` with an `X-API-Key` header and the generated receipt number (`POS-YYYYMMDD-XXXX`). System A executes a `BEGIN IMMEDIATE` SQLite transaction, verifies every line item, deducts stock, logs `SALE` entries in `stock_movements`, and returns any `low_stock_alerts`. If any item lacks sufficient stock, System A rolls back the entire transaction and returns `409 Conflict`, preventing partial deductions.
-- **Fault Tolerance & Void Compensation:** If System A is unreachable, System B returns `503 Service Unavailable` and aborts checkout. If a completed sale is later voided in System B (`POST /api/sales/{id}/void`), System B calls System A's `POST /api/stock/restore` endpoint to return the items to inventory and log a `VOID_RESTORE` movement.
-
-Full supporting artifacts are included in the repository:
-- Requirements: [01_requirements.md](01_requirements.md)
-- Architecture Diagrams: [02_architecture.md](02_architecture.md)
-- Technical Documentation: [04_technical_documentation.md](04_technical_documentation.md)
-- Presentation Slides: [05_presentation_slides.md](05_presentation_slides.md)
+#### Stage 2: Architecture
+System A (`inventory_service`, port `8001`, `inventory.db`) and System B (`pos_service`, port `8002`, `pos.db`) run as independent FastAPI services in SQLite `WAL` mode, connected via a persistent pooled `httpx.AsyncClient` and `X-API-Key` authentication.
+- **Detailed Artifact:** [02_architecture.md](02_architecture.md)
 
 #### System Architecture Diagrams
 
@@ -140,7 +137,14 @@ erDiagram
     SALES ||--o{ SALE_ITEMS : contains
 ```
 
-#### A) Source Code
+#### Stage 3: Prototype
+
+- **System A (MetroMart Inventory — `:8001`):** Manages 44 minimart products across 7 categories (*Beverages, Snacks & Biscuits, Instant & Pantry, Dairy & Chilled, Personal Care, Household, School & Office*), atomic `BEGIN IMMEDIATE` stock deduction, restocking, and `stock_movements` audit logging.
+- **System B (MetroMart POS — `:8002`):** Provides cashier checkout with quick-cash presets (`Exact`, `₱100`, `₱500`, `₱1,000`), discounts, Cash/GCash/Card payments, thermal-style printable receipts, transaction history, and sale voiding with automatic stock restoration.
+
+##### A) Source Code
+
+**GitHub Repository:** https://github.com/maerich0/metromart-pos-inventory
 
 The complete source code is organized under `metromart-pos-inventory/`:
 - **System A (Inventory Service):**
@@ -152,7 +156,9 @@ The complete source code is organized under `metromart-pos-inventory/`:
 - **Automated Integration Tests:** `tests/test_integration.py`
 - **System Launcher:** `run.py` (cross-platform Python process manager)
 
-#### B) Simulation Results
+#### Stage 4: Test
+
+##### B) Simulation Results
 
 Eight automated live HTTP integration tests (`pytest tests/test_integration.py -v`) were executed directly against the running Inventory (`:8001`) and POS (`:8002`) services and their project databases (`inventory.db` and `pos.db`):
 
@@ -167,7 +173,13 @@ Eight automated live HTTP integration tests (`pytest tests/test_integration.py -
 | `test_restock_reflects_in_pos_catalog` | Verifies restocking in System A immediately updates System B's catalog. | **PASSED** |
 | `test_inventory_offline_returns_503` | Verifies System B returns `503 Service Unavailable` cleanly when System A is offline. | **PASSED** |
 
-**Summary:** `8 passed in 19.89s`
+**Summary:** `8 passed in 19.89s` — Full test matrix in [03_test_cases_and_results.md](03_test_cases_and_results.md).
+
+#### Stage 5: Document
+Setup instructions, environment configuration, API reference, and database schemas are documented in [04_technical_documentation.md](04_technical_documentation.md) and the repository [README.md](../README.md).
+
+#### Stage 6: Present
+Presentation slides summarizing the problem, architecture, workflow, and test results are prepared in [05_presentation_slides.md](05_presentation_slides.md).
 
 ---
 
