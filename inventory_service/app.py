@@ -1,4 +1,4 @@
-"""Inventory Management Service (System A) for INTE 301 Integration Project.
+"""Inventory Management Service (System A) for MetroMart Retail.
 
 Manages the master product catalog, stock quantities, low-stock alerts,
 and atomic stock movements in its own SQLite database (inventory.db).
@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DB_PATH = Path(os.getenv("INVENTORY_DB_PATH", str(BASE_DIR / "inventory.db")))
-API_KEY = os.getenv("INVENTORY_API_KEY", "inte301-pos-secret-key")
+API_KEY = os.getenv("INVENTORY_API_KEY", "metromart-pos-secret-key")
 
 
 def utc_now_iso() -> str:

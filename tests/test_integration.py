@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
 INV_URL = "http://127.0.0.1:8001"
 POS_URL = "http://127.0.0.1:8002"
-API_KEY = "inte301-pos-secret-key"
+API_KEY = "metromart-pos-secret-key"
 
 
 def wait_for_health(url: str, timeout: float = 10.0) -> None:

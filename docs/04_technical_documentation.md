@@ -7,7 +7,7 @@
 ## 4.2 Installation & Running
 1. Navigate to the project folder:
    ```bash
-   cd path/to/inte301-pos-inventory
+   cd path/to/metromart-pos-inventory
    ```
 2. Launch both services together using Python:
    ```bash
@@ -20,7 +20,7 @@
 ## 4.3 Environment Variables (Optional)
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `INVENTORY_API_KEY` | `inte301-pos-secret-key` | Shared secret sent in `X-API-Key` header |
+| `INVENTORY_API_KEY` | `metromart-pos-secret-key` | Shared secret sent in `X-API-Key` header |
 | `INVENTORY_BASE_URL` | `http://127.0.0.1:8001` | Base URL used by POS Service |
 | `INVENTORY_DB_PATH` | `inventory_service/inventory.db` | SQLite path for System A |
 | `POS_DB_PATH` | `pos_service/pos.db` | SQLite path for System B |

@@ -1,4 +1,4 @@
-"""Point of Sale (POS) Service (System B) for INTE 301 Integration Project.
+"""Point of Sale (POS) Service (System B) for MetroMart Retail.
 
 Provides cashier checkout, receipt generation, and sales history in its own
 SQLite database (pos.db), integrating with System A (Inventory Service) via REST API.
@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DB_PATH = Path(os.getenv("POS_DB_PATH", str(BASE_DIR / "pos.db")))
 INVENTORY_BASE_URL = os.getenv("INVENTORY_BASE_URL", "http://127.0.0.1:8001")
-INVENTORY_API_KEY = os.getenv("INVENTORY_API_KEY", "inte301-pos-secret-key")
+INVENTORY_API_KEY = os.getenv("INVENTORY_API_KEY", "metromart-pos-secret-key")
 
 
 def utc_now_iso() -> str:
